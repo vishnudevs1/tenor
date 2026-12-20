@@ -13,7 +13,7 @@
 ![Arc testnet](https://img.shields.io/badge/Arc-testnet-8cc8ff)
 ![Node 22](https://img.shields.io/badge/Node-22.x-339933)
 
-[Live app](https://tenor-tau-beryl.vercel.app) · [Transparency](https://tenor-tau-beryl.vercel.app/transparency) · [@Tenor_xyz](https://x.com/Tenor_xyz)
+[Live app](https://www.tenorxyz.live) · [Transparency](https://www.tenorxyz.live/transparency) · [@Tenor_xyz](https://x.com/Tenor_xyz)
 
 </div>
 

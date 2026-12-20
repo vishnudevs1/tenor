@@ -8,6 +8,16 @@ const config: NextConfig = {
     agentUpgrade: "security",
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/cron/).*)",
+        has: [{ type: "host", value: "tenor-tau-beryl.vercel.app" }],
+        destination: "https://www.tenorxyz.live/:path",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
