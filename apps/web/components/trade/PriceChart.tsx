@@ -156,7 +156,7 @@ export function PriceChart({ symbol, interval, decimals, lines }: { symbol: stri
     (async () => {
       try {
         if (!fast) {
-          const hist = await api<Candle[]>(`/api/candles?symbol=${symbol}&interval=${interval}`);
+          const hist = await api<Candle[]>(`/api/candles?symbol=${symbol}&interval=${interval}`, { cache: "default" });
           if (stop) return;
           series.setData(hist.map(toBar));
           vol.setData(hist.map(toVol));

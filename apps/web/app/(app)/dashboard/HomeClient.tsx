@@ -80,7 +80,7 @@ function AccountCard({ a }: { a: AccountView }) {
 }
 
 export function HomeClient({ initial, firstName }: { initial: AccountView[]; firstName: string | null }) {
-  const { data, error } = usePoll<{ accounts: AccountView[] }>("/api/accounts", 4_000, { accounts: initial });
+  const { data, error } = usePoll<{ accounts: AccountView[] }>("/api/accounts", 15_000, { accounts: initial });
   const accounts = data?.accounts ?? initial;
   const active = accounts.filter((a) => a.status === "active");
   const ended = accounts.filter((a) => a.status !== "active");
