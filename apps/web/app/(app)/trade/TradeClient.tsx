@@ -49,8 +49,8 @@ export function TradeClient({ accounts, initialAccountId, initialMarket }: { acc
   const market = MARKET_BY_SYMBOL[symbol];
 
   // Slow-moving stats (24h volume, OI, funding, open/closed) over REST; prices stream live below.
-  const markets = usePoll<{ stats: Record<string, MarketStats>; at: number }>("/api/markets", 5_000);
-  const acct = usePoll<{ account: AccountView; history: ClosedTrade[] }>(accountId ? `/api/account?id=${accountId}` : null, 3_000);
+  const markets = usePoll<{ stats: Record<string, MarketStats>; at: number }>("/api/markets", 30_000, undefined, "default");
+  const acct = usePoll<{ account: AccountView; history: ClosedTrade[] }>(accountId ? `/api/account?id=${accountId}` : null, 10_000);
   const account = acct.data?.account ?? accounts.find((a) => a.id === accountId) ?? null;
   const stats = markets.data?.stats[symbol];
 
