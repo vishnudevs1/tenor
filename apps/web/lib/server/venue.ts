@@ -11,11 +11,15 @@ export const MAX_PRICE_AGE_MS = 15_000;
 type Cached<T> = { at: number; value: T; pending?: Promise<T> };
 const cache = new Map<string, Cached<unknown>>();
 
+// Cloudflare Workers tie each fetch to the request that started it: another request awaiting that promise can
+// stall until the first request ends or times out. There, share only finished values, never in-flight loads.
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 /** Tiny TTL cache with in-flight de-duplication so N pollers cause one upstream request. */
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const hit = cache.get(key) as Cached<T> | undefined;
   if (hit && Date.now() - hit.at < ttlMs) return hit.value;
-  if (hit?.pending) return hit.pending;
+  if (hit?.pending && !onWorkers) return hit.pending;
   const pending = load().then(
     (value) => {
       cache.set(key, { at: Date.now(), value });

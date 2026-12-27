@@ -19,5 +19,8 @@
   ],
   // Risk sweep every minute (free on Workers); replaces the GitHub Actions schedule.
   "triggers": { "crons": ["* * * * *"] },
+  // Run next to the Postgres database (Neon, AWS us-east-1): one order is a dozen sequential queries, so running
+  // at the visitor's nearest edge would pay a cross-ocean round trip on every one.
+  "placement": { "mode": "targeted", "region": "aws:us-east-1" },
   "observability": { "enabled": true }
 }
