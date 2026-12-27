@@ -18,6 +18,12 @@ const config: NextConfig = {
         destination: "https://www.tenorxyz.live/:path",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "tenorxyz.live" }],
+        destination: "https://www.tenorxyz.live/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {

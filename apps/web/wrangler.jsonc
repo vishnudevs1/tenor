@@ -9,6 +9,14 @@
     "binding": "ASSETS"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tenor" }],
+  // Serve only on the custom domains (added under Domains), so traffic can't bypass the zone's WAF and bot rules.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Per-IP limits enforced in worker.ts: all dynamic requests, and a tighter one for writes (orders, checkout, sign-in).
+  "ratelimits": [
+    { "name": "RATE_LIMIT_ALL", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
+    { "name": "RATE_LIMIT_WRITE", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ],
   // Risk sweep every minute (free on Workers); replaces the GitHub Actions schedule.
   "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
