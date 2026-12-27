@@ -13,3 +13,8 @@ contracts/lib
 # Business plan — kept private (not published with the code)
 arc-prop-firm-blueprint-v2.md
 *.tsbuildinfo
+
+# Cloudflare (OpenNext + Wrangler)
+.open-next
+.wrangler
+.dev.vars*

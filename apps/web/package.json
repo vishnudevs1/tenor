@@ -7,14 +7,18 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:engine": "node --conditions=react-server --experimental-strip-types --no-warnings test/run-all.mjs"
+    "test:engine": "node --conditions=react-server --experimental-strip-types --no-warnings test/run-all.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.11",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tenor/rules": "*",
     "@vercel/analytics": "^2.0.1",
     "lightweight-charts": "5.2.1",
-    "next": "16.4.6",
+    "next": "^16.5.3",
     "next-auth": "5.0.0-beta.32",
     "pg": "8.23.1",
     "react": "19.3.1",
@@ -29,6 +33,7 @@
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "tailwindcss": "4.3.3",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "wrangler": "^4.177.0"
   }
 }

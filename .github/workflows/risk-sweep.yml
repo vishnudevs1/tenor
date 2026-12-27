@@ -1,5 +1,6 @@
 # Enforces evaluation rules on every active account, even when nobody has the app open.
 # Vercel's Hobby plan only allows daily crons, so GitHub Actions calls the endpoint instead.
+# On Cloudflare Workers the Cron Trigger in apps/web/wrangler.jsonc does this; leave TENOR_URL unset to skip.
 # Setup (repo → Settings → Secrets and variables → Actions):
 #   secret   CRON_SECRET  = same value as CRON_SECRET in Vercel
 #   variable TENOR_URL    = https://<your-app>.vercel.app
