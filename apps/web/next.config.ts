@@ -19,9 +19,11 @@ const config: NextConfig = {
         permanent: true,
       },
       {
-        source: "/:path*",
+        // Pages only: a cross-origin redirect on fetch() fails in the browser ("Failed to fetch"), so API calls from
+        // a tab still open on the bare domain are served in place.
+        source: "/:path((?!api/).*)",
         has: [{ type: "host", value: "tenorxyz.live" }],
-        destination: "https://www.tenorxyz.live/:path*",
+        destination: "https://www.tenorxyz.live/:path",
         permanent: true,
       },
     ];
