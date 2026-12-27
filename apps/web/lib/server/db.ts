@@ -152,11 +152,21 @@ async function pglite(): Promise<Driver> {
   return { q: wrap(exec(db)), tx: (fn) => db.transaction((t) => fn(wrap(exec(t)))) };
 }
 
+// Cloudflare Workers can't share a socket between requests, so there each request opens its own pool.
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+let schemaReady = false;
+
 async function open(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
   // Serverless file systems are read-only and per-instance: never fall back to PGlite there.
-  if (!url && process.env.VERCEL) throw new Error("DATABASE_URL is not set. Connect a Postgres database (e.g. Neon) to this Vercel project");
+  if (!url && (process.env.VERCEL || onWorkers)) throw new Error("DATABASE_URL is not set. Add your Postgres connection string (e.g. Neon) to the deployment's environment");
   const d = url ? await postgres(url) : await pglite();
+  if (!schemaReady) await migrate(d);
+  schemaReady = true;
+  return d;
+}
+
+async function migrate(d: Driver) {
   // Serialize schema setup across concurrent cold starts.
   await d.tx(async (t) => {
     await t.run("SELECT pg_advisory_xact_lock(727270)");
@@ -167,15 +177,24 @@ async function open(): Promise<Driver> {
       await t.run("DROP TABLE positions");
     }
   });
-  return d;
 }
 
-// One driver per process; survives dev hot-reloads.
+// One driver per process (per request on Workers); survives dev hot-reloads.
 const g = globalThis as unknown as { __tenorDb?: Promise<Driver> };
-const driver = () => (g.__tenorDb ??= open().catch((e) => {
-  g.__tenorDb = undefined; // retry on the next request instead of caching the failure
-  throw e;
-}));
+const perRequest = new WeakMap<object, Promise<Driver>>();
+async function driver(): Promise<Driver> {
+  if (onWorkers) {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { ctx } = getCloudflareContext();
+    let d = perRequest.get(ctx);
+    if (!d) perRequest.set(ctx, (d = open()));
+    return d;
+  }
+  return (g.__tenorDb ??= open().catch((e) => {
+    g.__tenorDb = undefined; // retry on the next request instead of caching the failure
+    throw e;
+  }));
+}
 
 export const db: Q = {
   all: async (s, p) => (await driver()).q.all(s, p),

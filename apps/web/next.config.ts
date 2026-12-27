@@ -8,6 +8,8 @@ const config: NextConfig = {
     agentUpgrade: "security",
   },
   poweredByHeader: false,
+  // Cloudflare Workers has no built-in image optimizer on the free plan; the only next/image is the small logo.
+  images: { unoptimized: true },
   async redirects() {
     return [
       {

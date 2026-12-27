@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tenor",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tenor" }],
+  // Risk sweep every minute (free on Workers); replaces the GitHub Actions schedule.
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

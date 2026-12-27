@@ -42,7 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Without a DB adapter, Auth.js gives every sign-in a fresh random user id (@auth/core oauth callback).
         // Key users by Google's stable subject id instead, so signing in again finds the same user.
         token.sub = account.providerAccountId;
-        token.loginAt = Date.now(); // currentUser() records it (DB kept out of here: proxy.ts loads this file too)
+        token.loginAt = Date.now(); // currentUser() records it
         token.idv = 2;
       } else if (token.idv !== 2) {
         // Session from before the fix: its sub is a random per-sign-in id. End it once; the next

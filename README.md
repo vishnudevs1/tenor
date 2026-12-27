@@ -176,7 +176,7 @@ apps/web/                  Next.js 16 app (App Router, Tailwind CSS v4)
     payouts/               Payout status (funded accounts not live yet)
   app/api/                 JSON API (fixed paths, auth checked per route)
   app/login/               Google sign-in
-  proxy.ts                 Redirects signed-out users away from the trader app
+  proxy.ts                 Redirects visitors with no session cookie away from the trader app
   lib/server/
     venue.ts               Extended market data: stats, order book, candles, trades
     engine.ts              Evaluation engine: fills, marking, TP/SL, breaches, phases
@@ -284,9 +284,25 @@ All routes live under `apps/web/app/api`. Routes marked **session** need a signe
 
 ## Deployment
 
-The live app runs on Vercel with a hosted Postgres database such as Neon.
+The app runs on Cloudflare Workers (free plan) through the [OpenNext adapter](https://opennext.js.org/cloudflare), with a hosted Postgres database such as Neon. It still builds and runs on Vercel too.
 
-1. Import the repo into Vercel and set the variables from [Configuration](#configuration). `DATABASE_URL` is required: serverless file systems are read-only, so the app refuses to fall back to PGlite on Vercel.
+### Cloudflare Workers
+
+1. Create a free Cloudflare account. Under **Workers & Pages → Create → Import a repository**, pick this repo and set:
+   - Root directory: `apps/web`
+   - Build command: `npx opennextjs-cloudflare build`
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+2. In the Worker's **Settings → Variables and Secrets**, add the variables from [Configuration](#configuration). `DATABASE_URL` is required, and so is `CRON_SECRET` for the risk sweep.
+3. Add `https://<your-domain>/api/auth/callback/google` as a redirect URI on the Google OAuth client.
+4. Optional: under **Settings → Domains & Routes**, add your custom domain.
+
+The risk sweep runs every minute from a Cloudflare Cron Trigger (`triggers.crons` in [`apps/web/wrangler.jsonc`](apps/web/wrangler.jsonc), handled in [`apps/web/worker.ts`](apps/web/worker.ts)). Once it's live, the GitHub Actions schedule below is optional.
+
+To preview the Workers build locally, put the variables in `apps/web/.dev.vars` and run `npm run cf:preview -w @tenor/web`.
+
+### Vercel
+
+1. Import the repo into Vercel and set the variables from [Configuration](#configuration). `DATABASE_URL` is required: serverless file systems are read-only, so the app refuses to fall back to PGlite on Vercel or Workers.
 2. Add `https://<your-domain>/api/auth/callback/google` as a redirect URI on the Google OAuth client.
 3. Schedule the risk sweep. Vercel's Hobby plan only allows daily crons, so [`.github/workflows/risk-sweep.yml`](.github/workflows/risk-sweep.yml) calls the endpoint every 5 minutes instead. In the repo's Actions settings, add:
    - secret `CRON_SECRET`, the same value as in Vercel
