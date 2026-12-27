@@ -11,6 +11,10 @@ export default {
   async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
     if (!env.CRON_SECRET) return;
     const req = new Request("https://tenor.internal/api/cron/risk", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
-    ctx.waitUntil(handler.fetch(req, env, ctx));
+    ctx.waitUntil(
+      handler.fetch(req, env, ctx).then(async (res: Response) => {
+        if (!res.ok) throw new Error(`Risk sweep failed (${res.status}): ${await res.text()}`);
+      }),
+    );
   },
 };

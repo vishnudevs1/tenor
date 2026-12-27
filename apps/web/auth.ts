@@ -26,6 +26,8 @@ export const authSecretSource = resolved.source;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: authSecret,
+  // Vercel and Cloudflare both set the Host header themselves; Auth.js only auto-trusts it on Vercel and CF Pages, not Workers.
+  trustHost: true,
   providers: [Google],
   pages: { signIn: "/login", error: "/login" },
   session: { strategy: "jwt" },
